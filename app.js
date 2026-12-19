@@ -10,9 +10,10 @@ function element(tag, text, className = '') {
 }
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const simple = (navigator.hardwareConcurrency || 4) <= 2 || navigator.connection?.saveData;
 function reveal(node, transform, duration, delay = 0) {
   node.getAnimations().filter(a => a.id === 'reveal').forEach(a => a.cancel());
-  if (!reduced.matches) node.animate([
+  if (!reduced.matches && !simple) node.animate([
     { opacity: 0, transform }, { opacity: 1, transform: 'none' }
   ], { id: 'reveal', duration, delay, fill: 'backwards', easing: 'cubic-bezier(.2,.72,.21,1)' });
 }
@@ -24,7 +25,7 @@ function alignFilter(animate = false) {
   marker.style.width = tab.offsetWidth + 'px';
   marker.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
   marker.getAnimations().forEach(a => a.cancel());
-  if (animate && from.width && !reduced.matches) {
+  if (animate && from.width && !reduced.matches && !simple) {
     const x = from.left - $('#filters').getBoundingClientRect().left;
     marker.animate([{ transform: 'translateX(' + x + 'px) scaleX(' + from.width/tab.offsetWidth + ')',
       transformOrigin: 'left' }, { transform: marker.style.transform, transformOrigin: 'left' }],
@@ -55,7 +56,7 @@ function showOrder(order) {
   // В финальном сценарии покупатель согласовал только доступную часть заявки.
   const stages = [
     ['Заявка принята', 'Проверяем список. Дальше подберём товары и уточним цены. От вас пока ничего не требуется.'],
-    ['Подбираем товары', 'Подобрали 9 из 10 позиций. Уточняем цену и срок по последней. Пока от вас ничего не требуется.'],
+    ['Подбираем товары', 'Подобрали 9 из 10 позиций. От вас пока ничего не требуется.'],
     ['Счёт готов', 'Вы согласовали 9 позиций без тройника DN160/110. Проверьте счёт. После оплаты начнём отгрузку.'],
     ['Отгружаем заказ', 'Оплата получена. Передаём 9 согласованных позиций на отгрузку. Ожидайте уведомления об отправке.']
   ];
@@ -112,17 +113,28 @@ function showOrder(order) {
     groups = [rows, matched, rows.filter(x => !x.supplierName)];
     $('#stage').textContent = stages[step][0];
     $('#hint').textContent = stages[step][1];
+    if (step === 1) {
+      const pending = element('button', 'В подборе — тройник DN160/110 ↓', 'shortcut');
+      pending.onclick = () => {
+        $('input').value = '';
+        const tab = $('#filters button:last-child');
+        tab.click();
+        tab.focus({preventScroll: true});
+        $('.goods').scrollIntoView({behavior: reduced.matches || simple ? 'instant' : 'smooth'});
+      };
+      $('#hint').append(pending);
+    }
     document.querySelectorAll('li').forEach((li, i) => {
       li.className = i < step ? 'done' : i === step ? 'active' : '';
       li.setAttribute('aria-current', i === step ? 'step' : 'false');
     });
-    $('#subtotal').textContent = step < 2 ? 'Предварительная сумма' : 'Сумма счёта';
+    $('#subtotal').textContent = step < 2 ? 'Предварительно' : 'Сумма счёта';
     $('#amount').textContent = step ? money(matched.reduce((sum, x) => sum + x.lineTotalKopecks, 0)) : 'Уточняется';
-    $('#payment').textContent = ['Нет счёта','Не оплачен','Не оплачен','Оплачен'][step];
+    $('#payment').textContent = ['Нет счёта','Счёт не оплачен','Счёт не оплачен','Счёт оплачен'][step];
     $('#payment').className = step === 3 ? 'paid' : '';
     $('#note').textContent = [
       'Рассчитаем после подбора товаров.',
-      'За 9 позиций. Итог может измениться после подбора последней позиции.',
+      'За 9 позиций. После подбора тройника сумма может измениться.',
       'За 9 согласованных позиций. Сверьте реквизиты и состав заказа.',
       'За 9 позиций. Счёт доступен для ваших документов.'
     ][step];
@@ -139,7 +151,10 @@ function showOrder(order) {
         for (const b of document.querySelectorAll('#filters button')) b.setAttribute('aria-pressed', b === button);
         alignFilter(true);
         renderRows();
-        if (previous !== button) reveal($('tbody'), 'translateY(5px)', 210);
+        if (previous !== button) {
+          [...document.querySelectorAll('tbody tr')].slice(0, 6)
+            .forEach((row, i) => reveal(row, 'translateY(6px)', 200, 24*i));
+        }
       };
       $('#filters').append(button);
     });

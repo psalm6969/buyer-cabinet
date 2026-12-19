@@ -1,27 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
 <defs>
  <linearGradient id="metal" x2="0" y2="1">
- <stop stop-color="#adcaff"/><stop offset=".18" stop-color="#fff"/><stop offset=".42" stop-color="#dae8ff"/><stop offset=".78" stop-color="#84acfc"/><stop offset="1" stop-color="#527fea"/>
+ <stop stop-color="#ed571a"/><stop offset=".18" stop-color="#ffce9d"/><stop offset=".42" stop-color="#ff803d"/><stop offset=".78" stop-color="#db4718"/><stop offset="1" stop-color="#a92d0d"/>
  </linearGradient>
  <linearGradient id="inner" x2=".25" y2="1">
- <stop stop-color="#0d2f89"/><stop offset=".53" stop-color="#204dc0"/><stop offset="1" stop-color="#83acff"/>
+ <stop stop-color="#471b11"/><stop offset=".53" stop-color="#852c10"/><stop offset="1" stop-color="#ff7c42"/>
  </linearGradient>
  <g id="pipe" transform="rotate(-24)">
  <path fill="url(#metal)" d="M0-30H150a21 30 0 0 1 0 60H0Z"/>
- <path fill="#163897" opacity=".36" d="M33-30h6a21 30 0 0 1 0 60h-6a21 30 0 0 0 0-60"/>
+ <path fill="#702404" opacity=".36" d="M33-30h6a21 30 0 0 1 0 60h-6a21 30 0 0 0 0-60"/>
  <path fill="url(#metal)" d="M0-35H29a24 35 0 0 1 0 70H0Z"/>
- <path fill="none" stroke="#f5faff" d="M23-35a24 35 0 0 1 0 70"/>
- <ellipse rx="24" ry="35" fill="#e5f1ff" stroke="white"/>
+ <path fill="none" stroke="#ffc49e" d="M23-35a24 35 0 0 1 0 70"/>
+ <ellipse rx="24" ry="35" fill="#ffa16d" stroke="#ffd9b8"/>
  <ellipse rx="19" ry="29" fill="url(#inner)"/>
- <path d="M-13 21a19 29 0 0 0 25-43" fill="none" stroke="#b9d7ff" opacity=".5"/>
+ <path d="M-13 21a19 29 0 0 0 25-43" fill="none" stroke="#ff9a6b" opacity=".5"/>
  </g>
 </defs>
-<g stroke="#badbff" fill="none" opacity=".7">
+<g stroke="#698480" fill="none" opacity=".7">
  <path d="M6 123 267 7M37 183 295 68" stroke-dasharray="3 5"/>
  <path d="M21 75 164 11M18 68l6 14M161 4l6 14M122 191l157-70M119 184l6 14M276 114l6 14"/>
  <path d="M30 24h12m-6-6v12m229 133h12m-6-6v12"/>
 </g>
-<path fill="#102e99" opacity=".45" d="M34 160 190 90 274 115 118 186Z"/>
+<path fill="#234b45" opacity=".13" d="M34 160 190 90 274 115 118 186Z"/>
 <use href="#pipe" x="59" y="127"/>
 <use href="#pipe" x="121" y="148"/>
 <use href="#pipe" x="93" y="96"/>
