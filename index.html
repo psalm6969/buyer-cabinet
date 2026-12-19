@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заявка · Снабком</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap flex">
+<div class="brand flex"><svg width="34" height="36" viewBox="0 0 34 36" fill="#305cf5"><path d="M17 1 34 10 17 19 0 10Z M0 14 17 23 34 14V21L17 30 0 21Z"/><path opacity=".55" d="M0 24 17 33 34 24 17 36Z"/></svg>Снабком</div>
+<span class="caption">Кабинет покупателя</span>
+<button id="buyer" class="flex"><b>УП</b><span id="company"></span><span class="chevron"></span></button>
+</div></header>
+<main class="wrap" hidden>
+<div class="flex title"><h1></h1>
+<label class="flex demo"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Демо
+<select aria-label="Состояние заявки"><option>Принята</option><option selected>Подбор товаров</option><option>Счёт готов</option><option>В отгрузке</option></select></label></div>
+<div class="cards">
+<section class="status" aria-live="polite">
+<img src="parcel.svg" alt="">
+<div class="eyebrow">Обработка заявки</div>
+<h2 id="stage"></h2><p id="hint"></p>
+<ol><li>Принята</li><li>Подбор товаров</li><li>Готово к оплате</li><li>Отгрузка</li></ol>
+</section>
+<section class="bill">
+<div class="flex"><span id="subtotal"></span><span id="payment"></span></div>
+<strong id="amount"></strong><p id="note"></p>
+<a download href="invoice-demo.pdf" class="flex" id="download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Скачать счёт · PDF</a>
+<small id="warning">Учебный счёт, не для оплаты</small>
+</section>
+</div>
+<section class="goods">
+<div class="flex tools"><h2>Позиции заявки</h2>
+<div id="filters" class="flex"></div>
+<label class="flex search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="Поиск по товарам" aria-label="Поиск по товарам"></label></div>
+<table><thead><tr><th>№</th><th>Ваша заявка</th><th>Предложение поставщика</th><th>Кол-во</th><th>Цена</th><th>Сумма</th><th>Отгрузка после оплаты</th></tr></thead><tbody></tbody></table>
+<p id="empty" hidden>Нет совпадений. Измените запрос или фильтр.</p>
+</section>
+<details><summary>Реквизиты покупателя и плательщика</summary><dl></dl></details>
+</main>
+<p id="loading" class="wrap">Загружаем заявку…</p>
+</body></html>
