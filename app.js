@@ -9,6 +9,29 @@ function element(tag, text, className = '') {
   return node;
 }
 
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function reveal(node, transform, duration, delay = 0) {
+  node.getAnimations().filter(a => a.id === 'reveal').forEach(a => a.cancel());
+  if (!reduced.matches) node.animate([
+    { opacity: 0, transform }, { opacity: 1, transform: 'none' }
+  ], { id: 'reveal', duration, delay, fill: 'backwards', easing: 'cubic-bezier(.2,.72,.21,1)' });
+}
+
+function alignFilter(animate = false) {
+  const tab = $('#filters [aria-pressed=true]');
+  const marker = $('#filters i');
+  const from = marker.getBoundingClientRect();
+  marker.style.width = tab.offsetWidth + 'px';
+  marker.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
+  marker.getAnimations().forEach(a => a.cancel());
+  if (animate && from.width && !reduced.matches) {
+    const x = from.left - $('#filters').getBoundingClientRect().left;
+    marker.animate([{ transform: 'translateX(' + x + 'px) scaleX(' + from.width/tab.offsetWidth + ')',
+      transformOrigin: 'left' }, { transform: marker.style.transform, transformOrigin: 'left' }],
+      {duration: 260, easing: 'cubic-bezier(.2,.72,.21,1)'});
+  }
+}
+
 function showOrder(order) {
   const { items, payer } = order;
   $('h1').textContent = 'Заявка №' + order.number;
@@ -38,6 +61,17 @@ function showOrder(order) {
   ];
   let filter = 0;
   let groups;
+  let resetDownload;
+  function resetLabel() {
+    $('#download').classList.remove('sent');
+    $('#download span').textContent = 'Скачать счёт · PDF';
+  }
+  $('#download').onclick = () => {
+    clearTimeout(resetDownload);
+    $('#download').classList.add('sent');
+    $('#download span').textContent = 'Скачивание началось';
+    resetDownload = setTimeout(resetLabel, 2000);
+  };
   function renderRows() {
     const query = $('input').value.toLowerCase().trim();
     const body = $('tbody');
@@ -71,6 +105,8 @@ function showOrder(order) {
 
   function renderStage() {
     const step = $('select').selectedIndex;
+    resetLabel();
+    $('#stepNumber').textContent = '0' + (step + 1) + ' / 04';
     const rows = step ? items : items.map(x => ({ ...x, supplierName: null, supplierSku: null, shippingEta: null }));
     const matched = rows.filter(x => x.supplierName);
     groups = [rows, matched, rows.filter(x => !x.supplierName)];
@@ -93,24 +129,32 @@ function showOrder(order) {
     $('#download').hidden = $('#warning').hidden = !step;
     filter = 0;
     $('input').value = '';
-    $('#filters').replaceChildren();
+    $('#filters').replaceChildren(element('i', ''));
     ['Все', 'Подобраны', step >= 2 ? 'Исключены' : 'В подборе'].forEach((title, i) => {
       const button = element('button', title + ' ');
       button.append(element('span', groups[i].length));
       button.onclick = () => {
         filter = i;
-        for (const b of $('#filters').children) b.setAttribute('aria-pressed', b === button);
+        const previous = $('#filters [aria-pressed=true]');
+        for (const b of document.querySelectorAll('#filters button')) b.setAttribute('aria-pressed', b === button);
+        alignFilter(true);
         renderRows();
+        if (previous !== button) reveal($('tbody'), 'translateY(5px)', 210);
       };
       $('#filters').append(button);
     });
     $('#filters button').click();
+    reveal($('.status img'), 'translate(22px,-10px) rotate(4deg)', 560, 60);
+    reveal($('#stage'), 'translateY(8px)', 280);
+    reveal($('#hint'), 'translateY(6px)', 300, 40);
+    reveal($('#note'), 'translateY(5px)', 260);
   }
   $('input').oninput = renderRows;
   $('select').onchange = renderStage;
-  renderStage();
   $('#loading').hidden = true;
   $('main').hidden = false;
+  renderStage();
+  new ResizeObserver(() => alignFilter()).observe($('#filters'));
 }
 fetch('./order.json').then(response => response.json()).then(showOrder).catch(() => {
   $('#loading').textContent = 'Не удалось загрузить заявку. Обновите страницу.';
