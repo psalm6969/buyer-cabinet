@@ -1,44 +1,77 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22%23ff652d%22 d=%22M0 0H32V32H0Z%22/%3E%3C/svg%3E"><title>Заявка · Снабком</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23045252'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffd17a'/%3E%3C/svg%3E">
+<title>Кабинет покупателя | Снабком</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="design.css">
 </head>
 <body>
-<header><div class="wrap flex">
-<div class="brand flex"><svg width="34" height="36" viewBox="0 0 34 36" fill="#ff703a"><path d="M17 1 34 10 17 19 0 10Z M0 14 17 23 34 14V21L17 30 0 21Z"/><path opacity=".55" d="M0 24 17 33 34 24 17 36Z"/></svg>Снабком</div>
-<span class="caption">Кабинет покупателя</span>
-<button id="buyer" class="flex"><b>УП</b><span id="company"></span><span class="chevron"></span></button>
-</div></header>
-<main class="wrap" hidden>
-<div class="flex title"><h1></h1>
-<label class="flex demo"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Демо
-<select aria-label="Состояние заявки"><option>Принята</option><option selected>Подбор товаров</option><option>Счёт готов</option><option>В отгрузке</option></select></label></div>
-<div class="cards">
-<section class="status" aria-live="polite">
-<div class="drawing"><img src="parcel.svg" alt=""><span>DN 110</span></div>
-<div class="eyebrow"><span id="stepNumber"></span>Этап обработки</div>
-<h2 id="stage"></h2><p id="hint"></p>
-<ol><li>Принята</li><li>Подбор товаров</li><li>Готово к оплате</li><li>Отгрузка</li></ol>
-</section>
-<section class="bill">
-<div class="flex"><span id="subtotal"></span><span id="payment"></span></div>
-<strong id="amount" aria-live="polite"></strong><p id="note"></p>
-<a download href="invoice-demo.pdf" class="flex" id="download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Скачать счёт · PDF</span></a>
-<small id="warning">Учебный документ · не для оплаты</small>
-</section>
-</div>
-<section class="goods">
-<div class="flex tools"><h2>Позиции заявки</h2>
-<div id="filters" class="flex"></div>
-<label class="flex search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="Поиск по товарам" aria-label="Поиск по товарам"></label></div>
-<table><thead><tr><th>№</th><th>Ваша заявка</th><th>Предложение поставщика</th><th>Кол-во</th><th>Цена</th><th>Сумма</th><th>Отгрузка после оплаты</th></tr></thead><tbody></tbody></table>
-<p id="empty" role="status" hidden>Нет совпадений. Измените запрос или фильтр.</p>
-</section>
-<details><summary>Реквизиты покупателя и плательщика</summary><dl></dl></details>
-</main>
-<p id="loading" class="wrap">Загружаем заявку…</p>
+<aside id="rail">
+<div id="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M35 11 20 3 4 12v16l16 9 15-8-7-4-8 5-10-6v-8l10-6 8 5Z" fill="currentColor"/><path d="m15 18 13-7 7 4-13 7v7l-7-4z" fill="#e88632"/></svg>
+<div>Снабком<small>Кабинет покупателя</small></div></div>
+<nav aria-label="Разделы кабинета"></nav>
+</aside>
+<header id="bar"><button id="menu" aria-label="Меню" aria-controls="drawer" aria-expanded="false">☰</button>
+<div id="heading"><h1 tabindex="-1">Заявка №853933</h1></div>
+<div id="tools"><form id="search" role="search">
+<input aria-label="Поиск по заявке" placeholder="Найти товар или артикул" autocomplete="off">
+<kbd>/</kbd></form><div id="account"></div></div></header>
+<dialog id="drawer" aria-label="Меню кабинета"><button id="close" aria-label="Закрыть меню">×</button></dialog>
+<main><div id="canvas"><div id="title"></div></div></main>
+<div id="notice" role="status"></div><div id="live" aria-live="polite" class="sr"></div>
+<template id="assembly">
+  <svg class="assembly" viewBox="0 0 340 186" aria-hidden="true" fill="none">
+    <defs>
+      <linearGradient id="alloy" x2="0" y2="1">
+        <stop stop-color="#a8c2bd"/><stop offset=".17" stop-color="#f8fffd"/><stop offset=".42" stop-color="#c2d7d5"/><stop offset=".76" stop-color="#688f91"/><stop offset=".93" stop-color="#456d74"/><stop offset="1" stop-color="#759da4"/>
+      </linearGradient>
+      <linearGradient id="rim" x2="0" y2="1">
+        <stop stop-color="#ff9c3e"/><stop offset=".2" stop-color="#ffe4a7"/><stop offset=".4" stop-color="#ffac4d"/><stop offset=".8" stop-color="#d46326"/><stop offset="1" stop-color="#994119"/>
+      </linearGradient>
+      <linearGradient id="core" x2=".28" y2="1">
+        <stop stop-color="#031e27"/><stop offset=".48" stop-color="#16414b"/><stop offset="1" stop-color="#86a9a4"/>
+      </linearGradient>
+      <pattern id="draft" width="14" height="14" patternUnits="userSpaceOnUse">
+        <circle cx="3" cy="3" r=".85" fill="#b4ebe3" opacity=".22"/>
+      </pattern>
+    </defs>
+    <path d="M0 0h340v186H0z" fill="url(#draft)"/>
+    <g stroke="#93d2ce" stroke-width=".85" class="measure">
+      <path d="M34 73 213 3M32 67l5 12M210 0l4 9M150 178l157-61m-160 55 5 12m152-73 5 12"/>
+      <path d="M18 149 322 30" stroke-dasharray="7 5"/>
+      <path d="M18 42h14M25 35v14m258 97h14m-7-7v14"/>
+    </g>
+    <g transform="translate(59 132) rotate(-21.5)">
+      <g class="tube">
+        <path d="M103-34H230a21 34 0 0 1 0 68H103Z" fill="url(#alloy)"/>
+        <path d="M221-34a21 34 0 0 1 0 68" stroke="#477276" opacity=".6"/>
+        <path d="M155-34a21 34 0 0 1 0 68h-12a21 34 0 0 0 0-68Z" fill="#20474d" opacity=".35"/>
+        <ellipse cx="103" rx="21" ry="34" fill="#e2f0ef"/>
+        <ellipse cx="103" rx="17" ry="28" fill="url(#core)"/>
+        <path d="M175-7h39M175-3h28" stroke="#658789" stroke-width="1.5"/>
+      </g>
+      <g class="gasket">
+        <path d="M72-39h13a24 39 0 0 1 0 78H72a24 39 0 0 0 0-78Z" fill="url(#rim)"/>
+        <path d="M72-39a24 39 0 1 1 0 78a24 39 0 1 1 0-78M72-31a18 31 0 1 1 0 62a18 31 0 1 1 0-62" fill-rule="evenodd" fill="#ffc16f" stroke="#ffda9a"/>
+      </g>
+      <g class="socket">
+        <path d="M0-42H38a25 42 0 0 1 0 84H0Z" fill="url(#alloy)"/>
+        <path d="M31-42a25 42 0 0 1 0 84" stroke="#456769" stroke-width="1.2"/>
+        <path d="M13-43h10a25 43 0 0 1 0 86H13Z" fill="url(#rim)"/>
+        <path d="M0-44H13a26 44 0 0 1 0 88H0Z" fill="url(#alloy)"/>
+        <ellipse rx="26" ry="44" fill="#c7ddde" stroke="#effffb"/>
+        <ellipse rx="21" ry="36" fill="url(#core)"/>
+        <path d="M-9-32A21 36 0 0 1-9 32" stroke="#061d27" stroke-width="3"/>
+        <path d="M-12-29A21 36 0 0 1-12 29" stroke="#8eafab"/>
+      </g>
+    </g>
+    <text x="230" y="178" fill="#b0d8d2" font-size="11" font-family="IBM Plex Mono, monospace">DN 110</text>
+  </svg>
+</template>
+<script defer src="order-local.js"></script>
+<script defer src="data.js"></script>
+<script defer src="main.js"></script>
 </body></html>
